@@ -43,6 +43,7 @@ GoMarble **does not store** your token — it is saved locally on your machine f
 
 *   Python 3.10+
 *   Dependencies listed in `requirements.txt`
+*   Facebook User Access Token with necessary permissions (e.g., `ads_read`)
 
 
 
@@ -59,9 +60,51 @@ GoMarble **does not store** your token — it is saved locally on your machine f
     ```
 3.  **Obtain Meta Access Token:** Secure a Meta User Access Token with the necessary permissions (e.g., `ads_read`). You can generate this through the Meta Developer portal. Follow [this link](https://elfsight.com/blog/how-to-get-facebook-access-token/).
 
+4.  **Configure Access Token:** You can provide your Facebook access token in two ways:
+    
+    **Option A: Environment Variable (Recommended)**
+    ```bash
+    export FB_ACCESS_TOKEN=YOUR_META_ACCESS_TOKEN
+    ```
+    
+    **Option B: Command Line Argument**
+    Pass the token when running the server using the `--fb-token` argument.
+
 ### Usage with MCP Clients (e.g., Cursor, Claude Desktop)
 
-To integrate this server with an MCP-compatible client, add a configuration([Claude](https://modelcontextprotocol.io/quickstart/user#2-add-the-filesystem-mcp-server)) similar to the following. Replace `YOUR_META_ACCESS_TOKEN` with your actual token and adjust the path to `server.py` if necessary.
+To integrate this server with an MCP-compatible client, add a configuration([Claude](https://modelcontextprotocol.io/quickstart/user#2-add-the-filesystem-mcp-server)) similar to the following. The server supports two methods for providing your Facebook access token:
+
+#### Method 1: Environment Variable (Recommended)
+
+Set the `FB_ACCESS_TOKEN` environment variable:
+
+```bash
+export FB_ACCESS_TOKEN=YOUR_META_ACCESS_TOKEN
+```
+
+Then configure your MCP client:
+
+```json
+{
+  "mcpServers": {
+    "fb-ads-mcp-server": {
+      "command": "python",
+      "args": [
+        "/path/to/your/fb-ads-mcp-server/server.py"
+      ],
+      "env": {
+        "FB_ACCESS_TOKEN": "YOUR_META_ACCESS_TOKEN"
+      }
+      // If using a virtual environment, you might need to specify the python executable within the venv:
+      // "command": "/path/to/your/fb-ads-mcp-server/venv/bin/python",
+    }
+  }
+}
+```
+
+#### Method 2: Command Line Argument
+
+Alternatively, you can pass the token as a command line argument:
 
 ```json
 {
@@ -84,14 +127,24 @@ To integrate this server with an MCP-compatible client, add a configuration([Cla
   }
 }
 ```
+
+**Note:** If both methods are provided, the environment variable (`FB_ACCESS_TOKEN`) takes priority over the command line argument (`--fb-token`).
+
 Restart the MCP Client app after making the update in the configuration.
 
 *(Note: On Windows, you might need to adjust the command structure or use `cmd /k` depending on your setup.)*
 
 ### Debugging the Server
 
-Execute `server.py`, providing the access token via the `--fb-token` argument.
+Execute `server.py` with your access token. You can provide the token either via environment variable or command line argument:
 
+**Using Environment Variable:**
+```bash
+export FB_ACCESS_TOKEN=YOUR_META_ACCESS_TOKEN
+python server.py
+```
+
+**Using Command Line Argument:**
 ```bash
 python server.py --fb-token YOUR_META_ACCESS_TOKEN
 ```

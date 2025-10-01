@@ -5,6 +5,7 @@ from typing import Dict, List, Optional, Any
 import json
 import requests
 import sys
+import os
 
     
 
@@ -28,19 +29,24 @@ FB_ACCESS_TOKEN = None
 
 def _get_fb_access_token() -> str:
     """
-    Get Facebook access token from command line arguments.
+    Get Facebook access token from environment variable or command line arguments.
     Caches the token in memory after first read.
 
     Returns:
         str: The Facebook access token.
 
     Raises:
-        Exception: If no token is provided in command line arguments.
+        Exception: If no token is provided in environment variables or command line arguments.
     """
     global FB_ACCESS_TOKEN
     if FB_ACCESS_TOKEN is None:
-        # Look for --fb-token argument
-        if "--fb-token" in sys.argv:
+        # First try to get token from environment variable
+        env_token = os.getenv("FB_ACCESS_TOKEN")
+        if env_token:
+            FB_ACCESS_TOKEN = env_token
+            print(f"Using Facebook token from environment variable")
+        # Fall back to command line arguments
+        elif "--fb-token" in sys.argv:
             token_index = sys.argv.index("--fb-token") + 1
             if token_index < len(sys.argv):
                 FB_ACCESS_TOKEN = sys.argv[token_index]
@@ -48,7 +54,7 @@ def _get_fb_access_token() -> str:
             else:
                 raise Exception("--fb-token argument provided but no token value followed it")
         else:
-            raise Exception("Facebook token must be provided via '--fb-token' command line argument")
+            raise Exception("Facebook token must be provided via 'FB_ACCESS_TOKEN' environment variable or '--fb-token' command line argument")
 
     return FB_ACCESS_TOKEN
 
