@@ -1,0 +1,20 @@
+[project]
+name = "facebook-ads-mcp-server"
+version = "0.1.0"
+description = "MCP server for Facebook Ads API"
+authors = [{ name = "Gomarble" }]
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.6.0",
+    "requests>=2.32.3",
+]
+
+[project.scripts]
+facebook-ads-mcp-server = "facebook_ads_mcp_server.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+package = true
